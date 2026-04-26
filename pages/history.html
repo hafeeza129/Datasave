@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DataVault — History</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">◈</span><span class="logo-text">DataVault</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="../index.html" class="nav-item"><span class="nav-icon">▦</span> Dashboard</a>
+      <a href="log.html" class="nav-item"><span class="nav-icon">⊕</span> Log Usage</a>
+      <a href="history.html" class="nav-item active"><span class="nav-icon">≡</span> History</a>
+      <a href="suggestions.html" class="nav-item"><span class="nav-icon">✦</span> Suggestions</a>
+      <a href="settings.html" class="nav-item"><span class="nav-icon">⊙</span> Settings</a>
+      <a href="profile.html" class="nav-item"><span class="nav-icon">◎</span> Profile</a>
+    </nav>
+    <div class="sidebar-footer"><div class="plan-badge">Plan: 2 GB/day</div></div>
+  </aside>
+
+  <main class="main-content">
+    <header class="page-header">
+      <div>
+        <h1 class="page-title">History</h1>
+        <p class="page-sub">Your full usage log</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="theme-toggle" onclick="toggleTheme()" title="Toggle dark mode">
+          <span class="theme-toggle-knob" id="theme-knob">☀️</span>
+        </button>
+        <a href="profile.html" class="profile-avatar" id="avatar-btn">?</a>
+        <select class="form-select" id="filter-range" style="width:auto;font-size:13px">
+          <option value="7">Last 7 days</option>
+          <option value="14">Last 14 days</option>
+          <option value="30">Last 30 days</option>
+        </select>
+      </div>
+    </header>
+
+    <!-- Stats row -->
+    <section class="metric-grid" style="grid-template-columns:repeat(3,1fr)">
+      <div class="metric-card good">
+        <div class="metric-label">Avg Daily Used</div>
+        <div class="metric-value">1.2 GB</div>
+        <div class="metric-sub">of 2 GB limit</div>
+      </div>
+      <div class="metric-card good">
+        <div class="metric-label">Total Saved</div>
+        <div class="metric-value">18.6 GB</div>
+        <div class="metric-sub">this month</div>
+      </div>
+      <div class="metric-card neutral">
+        <div class="metric-label">Best Day</div>
+        <div class="metric-value">Wed</div>
+        <div class="metric-sub">0.9 GB used (45%)</div>
+      </div>
+    </section>
+
+    <!-- Trend chart -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Usage Trend</h2>
+        <div class="legend-row">
+          <span class="legend-dot" style="background:#1D9E75"></span> Used
+          <span class="legend-dot" style="background:rgba(93,202,165,0.3);margin-left:12px"></span> Saved
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="trendChart" role="img" aria-label="Line chart of usage trend over the past week">Trend data for past week</canvas>
+      </div>
+    </div>
+
+    <!-- History table -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Log Entries</h2>
+        <button class="btn-outline" style="font-size:12px;padding:.375rem .875rem" onclick="clearHistory()">Clear all</button>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="data-table" id="history-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Limit</th>
+              <th>Used</th>
+              <th>Saved</th>
+              <th>Usage</th>
+              <th>Note</th>
+            </tr>
+          </thead>
+          <tbody id="history-body"></tbody>
+        </table>
+      </div>
+      <div id="empty-state" style="display:none;text-align:center;padding:2rem;color:var(--text-3);font-size:13px">
+        No entries yet. <a href="log.html" style="color:var(--teal)">Log your first day →</a>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="../assets/app.js"></script>
+<script>
+// Session guard
+const session = JSON.parse(localStorage.getItem('dv_session') || 'null');
+if (!session) window.location.href = '../login.html';
+
+// Demo data + real history merged
+const demoHistory = [
+  { date: '2026-04-19T10:00:00Z', limit: 2, used: 1.2, saved: 0.8, note: '' },
+  { date: '2026-04-20T10:00:00Z', limit: 2, used: 1.8, saved: 0.2, note: 'Heavy streaming' },
+  { date: '2026-04-21T10:00:00Z', limit: 2, used: 0.9, saved: 1.1, note: '' },
+  { date: '2026-04-22T10:00:00Z', limit: 2, used: 1.5, saved: 0.5, note: 'Video calls' },
+  { date: '2026-04-23T10:00:00Z', limit: 2, used: 1.2, saved: 0.8, note: '' },
+  { date: '2026-04-24T10:00:00Z', limit: 2, used: 0.6, saved: 1.4, note: 'Mostly Wi-Fi' },
+];
+
+function getHistory() {
+  if (!session) return demoHistory;
+  const real = DB.get('history_' + session.email) || [];
+  const merged = [...real];
+  // Add demo data only if no real history
+  if (real.length === 0) merged.push(...demoHistory);
+  return merged;
+}
+
+function renderHistory() {
+  const history = getHistory();
+  const tbody = document.getElementById('history-body');
+  const empty = document.getElementById('empty-state');
+  if(history.length === 0) { empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  tbody.innerHTML = history.map(h => {
+    const d = new Date(h.date);
+    const dateStr = d.toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' });
+    const pct = Math.round((h.used/h.limit)*100);
+    const col = pct > 85 ? 'var(--coral)' : pct > 60 ? 'var(--amber)' : 'var(--teal)';
+    return `<tr>
+      <td class="td-mono">${dateStr}</td>
+      <td class="td-mono">${h.limit.toFixed(1)} GB</td>
+      <td class="td-mono">${h.used.toFixed(1)} GB</td>
+      <td class="td-mono" style="color:var(--teal)">${h.saved.toFixed(1)} GB</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="flex:1;height:4px;background:var(--surface2);border-radius:2px;min-width:60px">
+            <div style="width:${pct}%;height:100%;background:${col};border-radius:2px"></div>
+          </div>
+          <span style="font-size:11px;font-family:'DM Mono',monospace;color:${col};min-width:30px">${pct}%</span>
+        </div>
+      </td>
+      <td style="color:var(--text-3);font-size:12px">${h.note || '—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+function clearHistory() {
+  if(confirm('Clear all logged entries?')) {
+    DB.set('history', []);
+    renderHistory();
+  }
+}
+
+// Trend chart
+const history = getHistory().slice(0, 7).reverse();
+new Chart(document.getElementById('trendChart').getContext('2d'), {
+  type: 'line',
+  data: {
+    labels: history.map(h => new Date(h.date).toLocaleDateString('en-GB', { day:'numeric', month:'short' })),
+    datasets: [
+      {
+        label: 'Used',
+        data: history.map(h => h.used),
+        borderColor: '#1D9E75', backgroundColor: 'rgba(29,158,117,0.08)',
+        tension: 0.4, fill: true, pointRadius: 4, pointBackgroundColor: '#1D9E75', borderWidth: 2,
+      },
+      {
+        label: 'Saved',
+        data: history.map(h => h.saved),
+        borderColor: '#5DCAA5', backgroundColor: 'rgba(93,202,165,0.06)',
+        tension: 0.4, fill: true, pointRadius: 4, pointBackgroundColor: '#5DCAA5',
+        borderWidth: 1.5, borderDash: [4,4],
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 11 }, color: '#888' } },
+      y: { max: 2.5, grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { font: { size: 11 }, color: '#888', callback: v => v + ' GB' } }
+    }
+  }
+});
+
+renderHistory();
+</script>
+</body>
+</html>

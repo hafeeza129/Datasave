@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DataVault — Dashboard</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">◈</span>
+      <span class="logo-text">DataVault</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="index.html" class="nav-item active"><span class="nav-icon">▦</span> Dashboard</a>
+      <a href="pages/log.html" class="nav-item"><span class="nav-icon">⊕</span> Log Usage</a>
+      <a href="pages/history.html" class="nav-item"><span class="nav-icon">≡</span> History</a>
+      <a href="pages/suggestions.html" class="nav-item"><span class="nav-icon">✦</span> Suggestions</a>
+      <a href="pages/settings.html" class="nav-item"><span class="nav-icon">⊙</span> Settings</a>
+      <a href="pages/profile.html" class="nav-item"><span class="nav-icon">◎</span> Profile</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="plan-badge" id="sb-plan">Plan: 2 GB/day</div>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <main class="main-content">
+    <header class="page-header">
+      <div>
+        <h1 class="page-title">Dashboard</h1>
+        <p class="page-sub" id="today-date">Loading…</p>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <button class="theme-toggle" onclick="toggleTheme()" title="Toggle dark/light mode">
+          <span class="theme-toggle-knob" id="theme-knob">☀️</span>
+        </button>
+        <button class="btn-primary" onclick="window.location='pages/log.html'">+ Log Today</button>
+        <a href="pages/profile.html" class="profile-avatar" id="avatar-btn" title="Profile">?</a>
+      </div>
+    </header>
+
+    <!-- Metric cards -->
+    <section class="metric-grid" id="metric-grid">
+      <!-- Populated by JS -->
+    </section>
+
+    <!-- Alert strip -->
+    <div class="alert-strip" id="alert-strip" style="display:none">
+      <span class="alert-dot"></span>
+      <span id="alert-text"></span>
+    </div>
+
+    <!-- Charts row -->
+    <div class="charts-row">
+      <div class="card chart-card">
+        <div class="card-header">
+          <h2 class="card-title">Weekly Usage</h2>
+          <div class="legend-row">
+            <span class="legend-dot" style="background:#1D9E75"></span> Saved
+            <span class="legend-dot" style="background:#EF9F27;margin-left:12px"></span> Used
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="weekChart" role="img" aria-label="Weekly data usage chart"></canvas>
+        </div>
+      </div>
+
+      <div class="card vdb-card">
+        <div class="card-header">
+          <h2 class="card-title">Virtual Data Bank</h2>
+          <span class="badge-green">Active</span>
+        </div>
+        <div class="vdb-total" id="vdb-total">0 GB</div>
+        <div class="vdb-sub">accumulated savings</div>
+        <div class="vdb-track"><div class="vdb-fill" id="vdb-fill" style="width:0%"></div></div>
+        <div class="vdb-stats"><span>0</span><span id="vdb-goal-label">Goal: 30 GB</span></div>
+        <div class="vdb-breakdown" id="vdb-breakdown"></div>
+      </div>
+    </div>
+
+    <!-- App Usage Today -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">App Usage Today</h2>
+        <a href="pages/log.html" class="card-link">Update →</a>
+      </div>
+      <div id="app-usage-list"></div>
+    </div>
+
+    <!-- Daily progress bars -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Daily Breakdown</h2>
+        <a href="pages/history.html" class="card-link">View all →</a>
+      </div>
+      <div class="progress-list" id="prog-list"></div>
+    </div>
+
+    <!-- Quick suggestions -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Smart Suggestions</h2>
+        <a href="pages/suggestions.html" class="card-link">See all →</a>
+      </div>
+      <div class="sug-list">
+        <div class="sug-item">
+          <span class="sug-icon teal-icon">↯</span>
+          <div>Switch to Wi-Fi for video calls — saves ~0.5 GB/day on average.</div>
+        </div>
+        <div class="sug-item">
+          <span class="sug-icon amber-icon">♪</span>
+          <div>Stream music at standard quality on mobile. Lossless uses 6× more data.</div>
+        </div>
+        <div class="sug-item">
+          <span class="sug-icon coral-icon">⊘</span>
+          <div>Enable background data restrictions — social apps update silently.</div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="assets/app.js"></script>
+<script>
+// Session guard
+const session = JSON.parse(localStorage.getItem('dv_session') || 'null');
+if (!session) { window.location.href = 'login.html'; }
+
+// Set welcome and date
+document.getElementById('today-date').textContent = new Date().toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+document.getElementById('avatar-btn').textContent = getInitials(session.name);
+
+// Load settings
+const settings = DB.get('settings') || {};
+const limit = settings.limit || session.limit || 2;
+const goal = settings.goal || 30;
+document.getElementById('sb-plan').textContent = 'Plan: ' + limit + ' GB/day';
+document.getElementById('vdb-goal-label').textContent = 'Goal: ' + goal + ' GB';
+
+// Calculate real usage
+const appUsage = getTodayAppUsage();
+const totalMB = appUsage.reduce((s, a) => s + a.mb, 0);
+const usedGB = +(totalMB / 1024).toFixed(2);
+const remGB = Math.max(0, +(limit - usedGB).toFixed(2));
+const pct = Math.min(100, Math.round((usedGB / limit) * 100));
+
+// History for weekly savings
+const history = getHistory();
+const weekSaved = history.slice(0, 7).reduce((s, h) => s + (h.saved || 0), 0);
+const monthSaved = history.slice(0, 30).reduce((s, h) => s + (h.saved || 0), 0);
+const totalBank = Math.max(0, +monthSaved.toFixed(1));
+const bankPct = Math.min(100, Math.round((totalBank / goal) * 100));
+
+// Metric cards
+const metricGrid = document.getElementById('metric-grid');
+const usedColor = pct > 85 ? 'warn' : pct > 60 ? '' : 'good';
+metricGrid.innerHTML = `
+  <div class="metric-card ${usedColor}">
+    <div class="metric-label">Used Today</div>
+    <div class="metric-value">${usedGB} GB</div>
+    <div class="metric-sub">of ${limit} GB limit — ${pct}%</div>
+    <div class="mini-bar"><div class="mini-fill ${usedColor || 'teal'}" style="width:${pct}%"></div></div>
+  </div>
+  <div class="metric-card good">
+    <div class="metric-label">Remaining</div>
+    <div class="metric-value">${remGB} GB</div>
+    <div class="metric-sub">resets at midnight</div>
+    <div class="mini-bar"><div class="mini-fill good" style="width:${Math.round((remGB/limit)*100)}%"></div></div>
+  </div>
+  <div class="metric-card good">
+    <div class="metric-label">Weekly Saved</div>
+    <div class="metric-value">${weekSaved.toFixed(1)} GB</div>
+    <div class="metric-sub">last 7 days</div>
+    <div class="mini-bar"><div class="mini-fill teal" style="width:${Math.min(100,Math.round((weekSaved/(limit*7))*100))}%"></div></div>
+  </div>
+  <div class="metric-card neutral">
+    <div class="metric-label">Data Bank</div>
+    <div class="metric-value">${totalBank} GB</div>
+    <div class="metric-sub">${bankPct}% of ${goal} GB goal</div>
+    <div class="mini-bar"><div class="mini-fill teal" style="width:${bankPct}%"></div></div>
+  </div>`;
+
+// Alert strip
+const alertStrip = document.getElementById('alert-strip');
+if (pct > 85) {
+  alertStrip.style.display = 'flex';
+  alertStrip.style.background = 'var(--coral-light)';
+  alertStrip.style.borderColor = '#F0997B';
+  alertStrip.style.color = '#4A1B0C';
+  document.getElementById('alert-text').innerHTML = `⚠️ You've used <strong>${pct}%</strong> of today's data. Only <strong>${remGB} GB</strong> remaining.`;
+} else if (pct > 60) {
+  alertStrip.style.display = 'flex';
+  document.getElementById('alert-text').innerHTML = `Midnight reset approaching — <strong>${remGB} GB</strong> remaining today.`;
+}
+
+// VDB
+document.getElementById('vdb-total').textContent = totalBank + ' GB';
+document.getElementById('vdb-fill').style.width = bankPct + '%';
+const toGoal = Math.max(0, +(goal - totalBank).toFixed(1));
+document.getElementById('vdb-breakdown').innerHTML = `
+  <div class="vdb-row"><span>This week</span><span class="val-green">${weekSaved.toFixed(1)} GB</span></div>
+  <div class="vdb-row"><span>This month</span><span class="val-green">${totalBank} GB</span></div>
+  <div class="vdb-row"><span>To goal</span><span>${toGoal} GB</span></div>`;
+
+// App usage list
+const appList = document.getElementById('app-usage-list');
+const maxMB = Math.max(...appUsage.map(a => a.mb));
+appList.innerHTML = appUsage.map(a => {
+  const w = maxMB > 0 ? Math.round((a.mb / maxMB) * 100) : 0;
+  const gbStr = a.mb >= 1024 ? (a.mb/1024).toFixed(2) + ' GB' : a.mb + ' MB';
+  return `<div class="app-usage-row">
+    <div class="app-icon-dot" style="background:${a.bgColor};color:${a.color}">${a.icon}</div>
+    <span class="app-name">${a.app}</span>
+    <div class="app-usage-track"><div class="app-usage-fill" style="width:${w}%;background:${a.color}"></div></div>
+    <span class="app-usage-val">${gbStr}</span>
+  </div>`;
+}).join('');
+
+// Weekly chart
+const weekData = getWeekData();
+const days = weekData.map(d => d.day);
+const used = weekData.map(d => d.used);
+// Override today (last entry) with real data
+const todayIdx = new Date().getDay(); // 0=Sun
+const dayMap = { 0:6, 1:0, 2:1, 3:2, 4:3, 5:4, 6:5 };
+const ti = dayMap[todayIdx];
+if (ti !== undefined && used[ti] !== undefined) used[ti] = usedGB;
+
+const lims = weekData.map(d => d.limit || limit);
+const saved = lims.map((l, i) => Math.max(0, +(l - used[i]).toFixed(2)));
+const barColors = used.map((u, i) => usageColor(u, lims[i]));
+
+new Chart(document.getElementById('weekChart').getContext('2d'), {
+  type: 'bar',
+  data: {
+    labels: days,
+    datasets: [
+      { label: 'Used', data: used, backgroundColor: barColors, borderRadius: 4, borderSkipped: false },
+      { label: 'Saved', data: saved, backgroundColor: 'rgba(93,202,165,0.28)', borderRadius: 4, borderSkipped: false }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { stacked: true, grid: { display: false }, ticks: { font: { size: 11, family: 'DM Mono, monospace' }, color: '#888' } },
+      y: { stacked: true, grid: { color: 'rgba(128,128,128,0.1)' }, ticks: { font: { size: 11 }, color: '#888', callback: v => v + ' GB' } }
+    }
+  }
+});
+
+// Progress bars
+const prog = document.getElementById('prog-list');
+weekData.forEach((d, i) => {
+  if (i === 6 && d.used === 0) return;
+  const u = (i === ti) ? usedGB : d.used;
+  const p = Math.min(100, Math.round((u / (d.limit || limit)) * 100));
+  const col = usageColor(u, d.limit || limit);
+  prog.innerHTML += `
+    <div class="prog-row">
+      <span class="prog-day">${d.day}</span>
+      <div class="prog-track"><div class="prog-fill" style="width:${p}%;background:${col}"></div></div>
+      <span class="prog-val">${u.toFixed(1)} GB</span>
+      <span class="prog-pct" style="color:${col}">${p}%</span>
+    </div>`;
+});
+</script>
+</body>
+</html>

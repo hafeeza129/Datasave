@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DataVault — Settings</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">◈</span><span class="logo-text">DataVault</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="../index.html" class="nav-item"><span class="nav-icon">▦</span> Dashboard</a>
+      <a href="log.html" class="nav-item"><span class="nav-icon">⊕</span> Log Usage</a>
+      <a href="history.html" class="nav-item"><span class="nav-icon">≡</span> History</a>
+      <a href="suggestions.html" class="nav-item"><span class="nav-icon">✦</span> Suggestions</a>
+      <a href="settings.html" class="nav-item active"><span class="nav-icon">⊙</span> Settings</a>
+      <a href="profile.html" class="nav-item"><span class="nav-icon">◎</span> Profile</a>
+    </nav>
+    <div class="sidebar-footer"><div class="plan-badge" id="sb-plan">Plan: 2 GB/day</div></div>
+  </aside>
+
+  <main class="main-content">
+    <header class="page-header">
+      <div>
+        <h1 class="page-title">Settings</h1>
+        <p class="page-sub">Customize your DataVault</p>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <button class="theme-toggle" onclick="toggleTheme()" title="Toggle dark mode">
+          <span class="theme-toggle-knob" id="theme-knob">☀️</span>
+        </button>
+        <a href="profile.html" class="profile-avatar" id="avatar-btn">?</a>
+        <button class="btn-primary" onclick="saveAll()">Save Changes</button>
+      </div>
+    </header>
+
+    <!-- Plan settings -->
+    <div class="card" style="max-width:560px">
+      <div class="settings-section">
+        <div class="settings-title">Plan Configuration</div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-name">Daily Data Limit</div>
+            <div class="setting-desc">Your mobile plan's daily data cap in GB</div>
+          </div>
+          <input class="form-input" type="number" id="s-limit" style="width:90px;text-align:center" min="0.1" step="0.1">
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-name">Monthly Savings Goal</div>
+            <div class="setting-desc">Target for your Virtual Data Bank (GB)</div>
+          </div>
+          <input class="form-input" type="number" id="s-goal" style="width:90px;text-align:center" min="1" step="1">
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-name">Carrier / Plan Name</div>
+            <div class="setting-desc">Label shown in the sidebar</div>
+          </div>
+          <input class="form-input" type="text" id="s-carrier" style="width:150px" placeholder="e.g. Jio 2GB">
+        </div>
+      </div>
+    </div>
+
+    <!-- Notifications -->
+    <div class="card" style="max-width:560px">
+      <div class="settings-section">
+        <div class="settings-title">Alerts & Reminders</div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-name">Midnight reminder</div>
+            <div class="setting-desc">Alert before data resets at midnight</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="s-midnight" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-name">High usage alert</div>
+            <div class="setting-desc">Notify when daily usage exceeds 80%</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="s-highusage" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-name">Weekly summary</div>
+            <div class="setting-desc">Sunday recap of your week's data savings</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="s-weekly">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-name">Alert threshold</div>
+            <div class="setting-desc">Warn me when usage reaches this percentage</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <input type="range" id="s-threshold" min="50" max="95" step="5" value="80" style="width:90px">
+            <span id="threshold-val" style="font-size:13px;font-family:'DM Mono',monospace;min-width:30px">80%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Display -->
+    <div class="card" style="max-width:560px">
+      <div class="settings-section">
+        <div class="settings-title">Display</div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-name">Data unit</div>
+            <div class="setting-desc">Show data in GB or MB</div>
+          </div>
+          <select class="form-select" id="s-unit" style="width:80px;font-size:13px">
+            <option value="GB" selected>GB</option>
+            <option value="MB">MB</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-name">Show savings in charts</div>
+            <div class="setting-desc">Display "saved" stacked segment on bar chart</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="s-showsaved" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Danger zone -->
+    <div class="card" style="max-width:560px;border-color:rgba(216,90,48,.2)">
+      <div class="settings-section">
+        <div class="settings-title" style="color:var(--coral)">Data Management</div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-name">Export data</div>
+            <div class="setting-desc">Download all logs as JSON</div>
+          </div>
+          <button class="btn-outline" style="font-size:12px;padding:.375rem .875rem" onclick="exportData()">Export</button>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-name">Clear all logs</div>
+            <div class="setting-desc">Permanently delete all usage history</div>
+          </div>
+          <button class="btn-outline" style="font-size:12px;padding:.375rem .875rem;color:var(--coral);border-color:rgba(216,90,48,.3)" onclick="clearAll()">Clear</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="feedback-box" id="settings-feedback"></div>
+  </main>
+</div>
+
+<script src="../assets/app.js"></script>
+<script>
+const session = JSON.parse(localStorage.getItem('dv_session') || 'null');
+if (!session) window.location.href = '../login.html';
+
+// Load saved settings
+function loadSettings() {
+  const s = DB.get('settings') || { limit:2, goal:30, carrier:'2GB Plan', midnight:true, highusage:true, weekly:false, threshold:80, unit:'GB', showsaved:true };
+  document.getElementById('s-limit').value = s.limit;
+  document.getElementById('s-goal').value = s.goal;
+  document.getElementById('s-carrier').value = s.carrier;
+  document.getElementById('s-midnight').checked = s.midnight;
+  document.getElementById('s-highusage').checked = s.highusage;
+  document.getElementById('s-weekly').checked = s.weekly;
+  document.getElementById('s-threshold').value = s.threshold;
+  document.getElementById('threshold-val').textContent = s.threshold + '%';
+  document.getElementById('s-unit').value = s.unit;
+  document.getElementById('s-showsaved').checked = s.showsaved;
+}
+
+document.getElementById('s-threshold').addEventListener('input', function() {
+  document.getElementById('threshold-val').textContent = this.value + '%';
+});
+
+function saveAll() {
+  const s = {
+    limit: parseFloat(document.getElementById('s-limit').value) || 2,
+    goal: parseFloat(document.getElementById('s-goal').value) || 30,
+    carrier: document.getElementById('s-carrier').value || '2GB Plan',
+    midnight: document.getElementById('s-midnight').checked,
+    highusage: document.getElementById('s-highusage').checked,
+    weekly: document.getElementById('s-weekly').checked,
+    threshold: parseInt(document.getElementById('s-threshold').value),
+    unit: document.getElementById('s-unit').value,
+    showsaved: document.getElementById('s-showsaved').checked,
+  };
+  DB.set('settings', s);
+  document.getElementById('sb-plan').textContent = 'Plan: ' + s.limit + ' GB/day';
+  const fb = document.getElementById('settings-feedback');
+  fb.className = 'feedback-box success';
+  fb.textContent = 'Settings saved successfully.';
+  setTimeout(() => fb.style.display = 'none', 3000);
+}
+
+function exportData() {
+  const data = { settings: DB.get('settings'), history: DB.get('history'), week: DB.get('week') };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'datavault-export.json';
+  a.click();
+}
+
+function clearAll() {
+  if(confirm('This will permanently delete all your usage logs. Are you sure?')) {
+    DB.set('history', []);
+    DB.set('week', null);
+    const fb = document.getElementById('settings-feedback');
+    fb.className = 'feedback-box success';
+    fb.textContent = 'All logs cleared.';
+  }
+}
+
+loadSettings();
+</script>
+</body>
+</html>

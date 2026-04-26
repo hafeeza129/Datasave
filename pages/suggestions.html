@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DataVault — Suggestions</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">◈</span><span class="logo-text">DataVault</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="../index.html" class="nav-item"><span class="nav-icon">▦</span> Dashboard</a>
+      <a href="log.html" class="nav-item"><span class="nav-icon">⊕</span> Log Usage</a>
+      <a href="history.html" class="nav-item"><span class="nav-icon">≡</span> History</a>
+      <a href="suggestions.html" class="nav-item active"><span class="nav-icon">✦</span> Suggestions</a>
+      <a href="settings.html" class="nav-item"><span class="nav-icon">⊙</span> Settings</a>
+      <a href="profile.html" class="nav-item"><span class="nav-icon">◎</span> Profile</a>
+    </nav>
+    <div class="sidebar-footer"><div class="plan-badge">Plan: 2 GB/day</div></div>
+  </aside>
+
+  <main class="main-content">
+    <header class="page-header">
+      <div>
+        <h1 class="page-title">Suggestions</h1>
+        <p class="page-sub">Plan optimization tips</p>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn-outline" id="filter-all" onclick="filter('all')" style="font-size:12px;padding:.375rem .875rem">All</button>
+        <button class="btn-outline" id="filter-static" onclick="filter('static')" style="font-size:12px;padding:.375rem .875rem">Static</button>
+        <button class="btn-outline" id="filter-dynamic" onclick="filter('dynamic')" style="font-size:12px;padding:.375rem .875rem">Dynamic</button>
+      </div>
+    </header>
+
+    <!-- Dynamic tip box -->
+    <div class="card" id="dynamic-section">
+      <div class="card-header">
+        <h2 class="card-title">Based on your usage</h2>
+        <span class="badge-purple">Personalized</span>
+      </div>
+      <div class="sug-list" id="dynamic-list"></div>
+    </div>
+
+    <!-- Static suggestions -->
+    <div id="static-section">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Wi-Fi & Connectivity</h2>
+          <span class="badge-green">Save up to 1.5 GB/day</span>
+        </div>
+        <div class="sug-list">
+          <div class="sug-item" data-type="static">
+            <span class="sug-icon teal-icon">↯</span>
+            <div>
+              <strong style="display:block;font-size:13px;margin-bottom:2px">Switch to Wi-Fi for video calls</strong>
+              <span style="font-size:12px;color:var(--text-3)">Video calls consume ~0.5 GB/hr on mobile data. Always connect to Wi-Fi before joining meetings.</span>
+            </div>
+          </div>
+          <div class="sug-item" data-type="static">
+            <span class="sug-icon teal-icon">⇌</span>
+            <div>
+              <strong style="display:block;font-size:13px;margin-bottom:2px">Use Wi-Fi calling when available</strong>
+              <span style="font-size:12px;color:var(--text-3)">Enable Wi-Fi calling in your phone settings to route calls over Wi-Fi instead of cellular.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Streaming & Media</h2>
+          <span class="badge-amber">Save up to 0.8 GB/day</span>
+        </div>
+        <div class="sug-list">
+          <div class="sug-item" data-type="static">
+            <span class="sug-icon amber-icon">♪</span>
+            <div>
+              <strong style="display:block;font-size:13px;margin-bottom:2px">Stream music at standard quality</strong>
+              <span style="font-size:12px;color:var(--text-3)">Lossless audio uses 6× more data. Standard quality (160kbps) is indistinguishable on phone speakers.</span>
+            </div>
+          </div>
+          <div class="sug-item" data-type="static">
+            <span class="sug-icon amber-icon">▶</span>
+            <div>
+              <strong style="display:block;font-size:13px;margin-bottom:2px">Pre-download content on Wi-Fi</strong>
+              <span style="font-size:12px;color:var(--text-3)">Download podcasts, playlists, and offline maps overnight on Wi-Fi. Saves ~0.3–0.6 GB on busy days.</span>
+            </div>
+          </div>
+          <div class="sug-item" data-type="static">
+            <span class="sug-icon amber-icon">◐</span>
+            <div>
+              <strong style="display:block;font-size:13px;margin-bottom:2px">Cap video streaming at 480p on mobile</strong>
+              <span style="font-size:12px;color:var(--text-3)">On a small screen, 1080p vs 480p is imperceptible. Set your streaming app's mobile quality cap in settings.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Apps & Background Data</h2>
+          <span class="badge-coral">Save up to 0.4 GB/day</span>
+        </div>
+        <div class="sug-list">
+          <div class="sug-item" data-type="static">
+            <span class="sug-icon coral-icon">⊘</span>
+            <div>
+              <strong style="display:block;font-size:13px;margin-bottom:2px">Restrict background data for social apps</strong>
+              <span style="font-size:12px;color:var(--text-3)">Apps like Instagram, Twitter/X, and TikTok silently prefetch content. Go to Settings → Apps → Background Data.</span>
+            </div>
+          </div>
+          <div class="sug-item" data-type="static">
+            <span class="sug-icon coral-icon">↻</span>
+            <div>
+              <strong style="display:block;font-size:13px;margin-bottom:2px">Set app updates to Wi-Fi only</strong>
+              <span style="font-size:12px;color:var(--text-3)">App updates can be 50–500 MB each. Force your app store to update only when on Wi-Fi.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Plan Optimization</h2>
+          <span class="badge-purple">Strategic</span>
+        </div>
+        <div class="sug-list">
+          <div class="sug-item" data-type="static">
+            <span class="sug-icon purple-icon">◎</span>
+            <div>
+              <strong style="display:block;font-size:13px;margin-bottom:2px">Your heaviest days are Tue & Thu</strong>
+              <span style="font-size:12px;color:var(--text-3)">Based on your logs, prepare for these days by pre-downloading content on Monday and Wednesday evenings.</span>
+            </div>
+          </div>
+          <div class="sug-item" data-type="static">
+            <span class="sug-icon purple-icon">✦</span>
+            <div>
+              <strong style="display:block;font-size:13px;margin-bottom:2px">Consider a larger plan if needed</strong>
+              <span style="font-size:12px;color:var(--text-3)">You're averaging 1.2 GB/day (60% of limit). A 3 GB/day plan would give you comfortable headroom.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="../assets/app.js"></script>
+<script>
+const _sess = JSON.parse(localStorage.getItem('dv_session') || 'null');
+if (!_sess) window.location.href = '../login.html';
+
+// Dynamic tips based on recent history
+function buildDynamic() {
+  const history = DB.get('history') || [];
+  const dynamicList = document.getElementById('dynamic-list');
+  if(history.length === 0) {
+    dynamicList.innerHTML = '<div style="color:var(--text-3);font-size:13px;padding:.5rem 0">Log some days first to get personalized suggestions. <a href="log.html" style="color:var(--teal)">Log usage →</a></div>';
+    return;
+  }
+  const avg = history.reduce((s,h) => s + h.used, 0) / history.length;
+  const tips = [];
+  if(avg > 1.5) tips.push({ icon:'◉', text:`Your average is ${avg.toFixed(1)} GB/day — you're close to your limit. Consider restricting video apps during work hours.` });
+  else tips.push({ icon:'✓', text:`Great work! Your average of ${avg.toFixed(1)} GB/day is well under your 2 GB limit. Keep it up.` });
+  if(history[0] && history[0].saved > 0.5) tips.push({ icon:'↯', text:`You saved ${history[0].saved.toFixed(1)} GB yesterday — that's gone to your Data Bank. You're building a great buffer!` });
+  dynamicList.innerHTML = tips.map(t => `<div class="sug-item dynamic"><span class="sug-icon purple-icon">${t.icon}</span><div>${t.text}</div></div>`).join('');
+}
+
+function filter(type) {
+  const dynamic = document.getElementById('dynamic-section');
+  const staticSec = document.getElementById('static-section');
+  if(type === 'all') { dynamic.style.display=''; staticSec.style.display=''; }
+  if(type === 'dynamic') { dynamic.style.display=''; staticSec.style.display='none'; }
+  if(type === 'static') { dynamic.style.display='none'; staticSec.style.display=''; }
+}
+
+buildDynamic();
+</script>
+</body>
+</html>
